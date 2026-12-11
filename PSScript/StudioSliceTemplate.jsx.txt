@@ -1,0 +1,140 @@
+#target photoshop
+(function () {
+    var request = @@REQUEST@@, PSD = request.source, OUT = request.output, UNITS = request.units;
+    var oldUnits = app.preferences.rulerUnits, oldDialogs = app.displayDialogs;
+    var original = null, src = null, owned = [], before = [], rows = [], errors = [];
+    var fatal = null, restored = true;
+    for (var i = 0; i < app.documents.length; i++) before.push(app.documents[i].id);
+    if (app.documents.length) original = app.activeDocument;
+    function quote(s) { return '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\t/g, '\\t') + '"'; }
+    function json(v) {
+        if (v === null) return "null";
+        if (typeof v === "string") return quote(v);
+        if (typeof v === "number" || typeof v === "boolean") return String(v);
+        var parts = [], k;
+        if (v instanceof Array) { for (k = 0; k < v.length; k++) parts.push(json(v[k])); return "[" + parts.join(",") + "]"; }
+        for (k in v) if (v.hasOwnProperty(k)) parts.push(quote(k) + ":" + json(v[k]));
+        return "{" + parts.join(",") + "}";
+    }
+    function write(path, value) {
+        var file = new File(path);
+        if (file.exists) throw new Error("Refusing overwrite: " + path);
+        file.encoding = "UTF-8";
+        if (!file.open("w")) throw new Error("Cannot write: " + path);
+        try { file.write(value); } finally { file.close(); }
+    }
+    function own(doc) { owned.push(doc.id); return doc; }
+    function closeOwned(id) {
+        for (var n = app.documents.length - 1; n >= 0; n--) {
+            if (app.documents[n].id === id) { app.documents[n].close(SaveOptions.DONOTSAVECHANGES); return; }
+        }
+    }
+    var layers = {}, wanted = {};
+    function indexLayers(originalLayers, copiedLayers) {
+        for (var index = 0; index < originalLayers.length; index++) {
+            var layer = originalLayers[index], copy = copiedLayers[index];
+            if (wanted[layer.id]) layers[layer.id] = copy;
+            if (layer.typename === 'LayerSet') indexLayers(layer.layers, copy.layers);
+        }
+    }
+    function isolateSources(originalLayers, copies, selected) {
+        var any = false;
+        for (var index = 0; index < originalLayers.length; index++) {
+            var layer = originalLayers[index], copy = copies[index];
+            var keep = selected[layer.id] === true;
+            if (!keep && layer.typename === 'LayerSet') keep = isolateSources(layer.layers, copy.layers, selected);
+            if (!keep && copy.visible) copy.visible = false;
+            any = any || keep;
+        }
+        return any;
+    }
+    try {
+        if (!new Folder(OUT).exists || !new Folder(OUT + "/slices").exists) throw new Error("Prepared output folders missing");
+        if (new File(OUT + "/receipt.json").exists || new File(OUT + "/_preview.png").exists) throw new Error("Output already occupied");
+        app.preferences.rulerUnits = Units.PIXELS;
+        app.displayDialogs = DialogModes.NO;
+        var opened = null;
+        for (i = 0; i < app.documents.length; i++) {
+            try { if (app.documents[i].fullName.fsName.toLowerCase() === new File(PSD).fsName.toLowerCase()) opened = app.documents[i]; } catch (ignore) {}
+        }
+        if (opened !== null) {
+            if (!opened.saved) throw new Error("PSD is already open with unsaved edits; save a separate source copy before exporting");
+            src = own(opened.duplicate("UIWorkbench_ExportCopy", false));
+        } else {
+            var candidate = app.open(new File(PSD)), existed = false;
+            // Alias paths can cause app.open to return an already-open document.
+            for (i = 0; i < before.length; i++) if (candidate.id === before[i]) existed = true;
+            if (existed) {
+                if (!candidate.saved) throw new Error("Existing PSD has unsaved edits; export stopped");
+                opened = candidate;
+                src = own(candidate.duplicate("UIWorkbench_ExportCopy", false));
+            } else { src = own(candidate); }
+        }
+        app.activeDocument = src;
+        if (src.mode !== DocumentMode.RGB || src.bitsPerChannel !== BitsPerChannelType.EIGHT) throw new Error("RGB / 8-bit source required");
+        var options = new PNGSaveOptions();
+        for (i = 0; i < UNITS.length; i++) for (var entry = 0; entry < UNITS[i].ids.length; entry++) wanted[UNITS[i].ids[entry]] = true;
+        indexLayers((opened || src).layers, src.layers);
+        var width = src.width.as("px"), height = src.height.as("px"), profile = null;
+        try { profile = src.colorProfileName; } catch (noProfile) {}
+        for (i = 0; i < UNITS.length; i++) {
+            var unit = UNITS[i], document = null;
+            try {
+                if (!/^u[0-9]+$/.test(unit.k)) throw new Error("Invalid export key");
+                if (unit.sourceTree) {
+                    var selected = {};
+                    for (var item = 0; item < unit.ids.length; item++) {
+                        if (!layers[unit.ids[item]]) throw new Error('Layer ID not found: ' + unit.ids[item]);
+                        selected[unit.ids[item]] = true;
+                    }
+                    app.activeDocument = src;
+                    document = own(src.duplicate("UIWorkbench_" + unit.k, false));
+                    isolateSources((opened || src).layers, document.layers, selected);
+                } else {
+                    document = own(profile ? app.documents.add(width, height, 72, "UIWorkbench_" + unit.k, NewDocumentMode.RGB, DocumentFill.TRANSPARENT, 1, BitsPerChannelType.EIGHT, profile)
+                                       : app.documents.add(width, height, 72, "UIWorkbench_" + unit.k, NewDocumentMode.RGB, DocumentFill.TRANSPARENT));
+                    for (var j = 0; j < unit.ids.length; j++) {
+                        app.activeDocument = src;
+                        var sourceLayer = layers[unit.ids[j]];
+                        if (!sourceLayer) throw new Error('Layer ID not found: ' + unit.ids[j]);
+                        var copy = sourceLayer.duplicate(document, ElementPlacement.PLACEATBEGINNING);
+                        app.activeDocument = document;
+                        copy.visible = true;
+                        if (j > 0) copy.grouped = true;
+                    }
+                }
+                app.activeDocument = document;
+                var backing = document.artLayers.add();
+                if (!unit.sourceTree) backing.move(document.layers[document.layers.length - 1], ElementPlacement.PLACEAFTER);
+                document.mergeVisibleLayers();
+                var bounds = document.activeLayer.bounds;
+                var left = Math.max(0, Math.floor(bounds[0].as("px"))), top = Math.max(0, Math.floor(bounds[1].as("px"))), right = Math.min(width, Math.ceil(bounds[2].as("px"))), bottom = Math.min(height, Math.ceil(bounds[3].as("px")));
+                if (right > left && bottom > top) {
+                    var file = new File(OUT + "/slices/" + unit.k + ".png");
+                    if (file.exists) throw new Error("Slice already exists");
+                    document.crop([UnitValue(left,'px'), UnitValue(top,'px'), UnitValue(right,'px'), UnitValue(bottom,'px')]);
+                    document.saveAs(file, options, true, Extension.LOWERCASE);
+                    rows.push({ key: unit.k, bounds: [left, top, right, bottom], file: "slices/" + unit.k + ".png" });
+                } else { rows.push({ key: unit.k, empty: true }); }
+            } catch (error) { errors.push(unit.k + ": " + String(error)); }
+            finally { if (document !== null) closeOwned(document.id); }
+        }
+    } catch (error) { fatal = String(error); }
+    finally {
+        for (i = owned.length - 1; i >= 0; i--) { try { closeOwned(owned[i]); } catch (cleanup) { errors.push("Cleanup: " + String(cleanup)); } }
+        app.preferences.rulerUnits = oldUnits;
+        app.displayDialogs = oldDialogs;
+        if (original !== null) { try { app.activeDocument = original; } catch (activeError) { restored = false; } }
+        if (app.documents.length !== before.length) restored = false;
+        for (i = 0; i < before.length; i++) {
+            var found = false;
+            for (var n = 0; n < app.documents.length; n++) if (app.documents[n].id === before[i]) found = true;
+            if (!found) restored = false;
+        }
+    }
+    var receipt = { job: request.job, success: fatal === null && errors.length === 0 && restored, fatal: fatal, errors: errors,
+                    documents_preserved: restored, source_saved: false, width: width || 0, height: height || 0,
+                    requested_slices: UNITS.length, slices: rows };
+    write(OUT + "/receipt.json", json(receipt));
+    return json(receipt);
+}());

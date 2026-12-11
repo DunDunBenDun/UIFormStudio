@@ -1,0 +1,18 @@
+一、UIFormStudio-导出PSD.jsx﻿
+此脚本用于优化导出psd文件，会做以下处理：
+1. 未标记为图片的文本默认保留文本内容和字体信息。新增“是否栅格化带有特效的文本？”开关，默认关闭；开启后将特效文本栅格化为图片艺术字。显式图片标签和剪贴蒙版仍按原有逻辑处理。
+2. 自动将带有特效的图层栅格化，以100%保留原貌，并大幅降低psd文件大小，以便插件还原美术图效果和快速读取解析psd。
+
+导出新的psd文件后, 原psd文件不会修改，不影响美术继续使用和维护原始psd文件。
+
+安装使用方法：
+1. 把 "UIFormStudio-导出PSD.jsx"文件复制到Photoshop安装目录的Presets\Scripts文件夹下。 如：Adobe Photoshop 2025\Presets\Scripts
+
+2. 在Photoshop中顶部菜单栏找到文件->脚本-> UIFormStudio-导出PSD菜单，点击菜单即可导出psd
+
+
+二、UIFormStudio-LayerTagMenu.jsx
+此脚本用于美术提升效率，可以通过按钮快速为图层添加UI标签。
+安装使用方法：
+1. 把 "UIFormStudio-LayerTagMenu.jsx"文件复制到Photoshop安装目录的Presets\Scripts文件夹下。 如：Adobe Photoshop 2025\Presets\Scripts
+2. (可选)通过PS顶部菜单栏，编辑->键盘快捷键，打开快捷键配置窗口。找到应用程序菜单命令->文件->脚本->UIFormStudio-LayerTagMenu, 配置工具唤出快捷键，方便快速为图层添加标签。

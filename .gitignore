@@ -1,0 +1,22 @@
+# Project-bound reader licenses and local credentials
+*.project-license
+*.project-license.meta
+.env
+.env.*
+
+# Local editor and operating system files
+.DS_Store
+Thumbs.db
+.idea/
+.vs/
+*.csproj
+*.sln
+*.user
+*.tmp
+
+# Unity project folders when testing the package
+/Library/
+/Temp/
+/Logs/
+/obj/
+/UserSettings/
