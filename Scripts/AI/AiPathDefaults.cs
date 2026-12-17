@@ -20,7 +20,7 @@ namespace UIFormStudio.Editor
 {
     internal static class AiPathDefaults
     {
-        internal const string PluginRootFolderName = "PSD2UIForm";
+        internal const string PluginRootFolderName = "UIFormStudio";
         internal const string JobsRootRelative = "Library/UIFormStudio";
         internal const string CombinedRecognitionPromptTemplateRelative = "AIPrompts/TaskPrompt.md";
 

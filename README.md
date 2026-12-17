@@ -1,23 +1,32 @@
 # UIForm Studio
 
-在 Unity 中把分层 PSD 生成为 uGUI Prefab。图层名称和类型决定 Image、TMP 文本、Button、Slider 等控件。对需要 Photoshop 渲染的装饰图层，可以单独导出像素并把图片和坐标绑定回同一个节点。准备、应用和生成都在 Unity 内操作。
+在 Unity 中把分层 PSD 生成为 uGUI Prefab。图层名称和类型决定 Image、TMP 文本、Button、Slider 等控件。2.0 使用源码形式的独立读取器，无需安装或激活原版 PSD2UIForm。
 
-## 在其他 Unity 项目安装
+## 通过 Unity Package Manager 安装
 
-1. 使用 Unity 2022.3，打开 `Window → Package Manager`，点击 `+ → Add package from git URL…`，粘贴下方地址。包会声明并安装所需的 Unity UI、TextMeshPro 和内置模块。
+在 Unity 2022.3 或更高版本打开 `Window → Package Manager → + → Add package from git URL`，粘贴下面的地址。
 
-   ```text
-   https://github.com/DunDunBenDun/UIFormStudio.git#v1.0.0
-   ```
-2. 新项目通过 `Window → TextMeshPro → Import TMP Essential Resources` 导入默认字体和材质。通过 `Tools → UIForm Studio → 使用指南` 打开指引，点击定位示例 PSD 会将示例复制到 `Assets/UIFormStudio/Examples`，再从 Project 右键打开 PSD 编辑器。
-3. 通过 `Tools → UIForm Studio → 解析配置` 打开项目配置。首次加载会创建 `Assets/UIFormStudio/Psd2UIFormConfig.asset`。导出的 Photoshop 脚本位于 `Assets/UIFormStudio/PSScript`。更新 UPM 包后，这些项目文件会继续保留。
-4. 读取器如提示授权，通过 `Tools → UIForm Studio → 读取器 → 授权管理` 使用目标项目的有效授权。仓库不包含项目授权文件。
+```text
+https://github.com/DunDunBenDun/UIFormStudio.git#v2.0.0
+```
 
-已有 Assets 安装版时，先备份自定义配置并移除旧的 UIFormStudio 源码，再安装 UPM 版。项目中只保留一份 `PSDReader.dll`，避免与原版 PSD2UIForm 的读取器重复。旧的 `.unitypackage` 安装流程仍可用于 Assets 版本。
+1. 安装完成后，通过 `Tools → UIForm Studio → 解析配置` 打开配置。首次使用会创建 `Assets/UIFormStudio/Psd2UIFormConfig.asset`，更新 UPM 包会保留这个项目副本。
+2. 使用 TMP 文本时，通过 `Window → TextMeshPro → Import TMP Essential Resources` 导入 TMP 默认资源。
+3. 将分层 PSD 的工作副本放入 `Assets`，右键选择 `UIForm Studio → 打开 PSD 编辑器`。检查图层和控件类型，再点击根节点的 `生成 / 更新 UIForm…`。
+4. 可选的 Photoshop 脚本导出到 `Assets/UIFormStudio/PSScript`。AI 自动识别默认使用已安装并登录的 Codex CLI，也可在解析配置中选择其他 CLI。
 
-「AI 自动识别 UI 类型」默认使用 Codex CLI。若本机使用其他 CLI，通过 `Tools → UIForm Studio → 解析配置`，在 Inspector 的 `AI 识别 → CLI 工具` 选择已安装并登录的工具。
+从旧版升级时，先备份自定义配置并移除旧 UIFormStudio 源码，再安装 UPM 包，避免同一工具加载两份。原有编辑 Prefab、模板和脚本 GUID 沿用。原版 PSD2UIForm 可供其他工作流使用，独立版使用自己的命名空间和程序集引用。
 
-UPM 源码位于 `Packages/com.dundun.uiformstudio`，读取器位于包内 `Libs/PSDReader.dll`。菜单、程序集、配置、编辑 Prefab 和默认输出使用 UIFormStudio 的名称。包包含读取器二进制依赖，保留原有脚本、模板和读取器 GUID。原工具及读取器的版权声明和授权条款继续适用，分享包需具有相应授权。
+## 独立读取器与兼容范围
+
+PSD 基础解析使用 Ntreev PSD Parser 的 MIT 许可源码，AI JSON 解析使用 Full Serializer 的 MIT 许可源码。包内包含来源和许可证。读取器代码位于 `Scripts/Reader`，提供图层树、稳定图层 ID、文字样式、像素合成和图片导出。2.0 已移除商业 `PSDReader.dll` 和相应的激活、订单及授权管理入口。
+
+- 支持 RGB 和灰度 PSD 的 8、16、32 位通道，以及 Raw、RLE、ZIP、ZIP Prediction 压缩。32 位浮点图像导出为 16 位 PNG，HDR 范围会被截取到 0–1。CMYK、Lab 和索引色需先在 Photoshop 中转换为 RGB。
+- 支持普通图层、组、像素蒙版、剪贴蒙版、不透明度和常见混合模式。读取智能对象在 PSD 内保存的像素。溶解、深色、浅色、色相、饱和度、颜色、明度模式会提示并按普通模式预览，可改用 Photoshop 局部切图。
+- 文字读取覆盖内容、字体、字号、样式段、段落、变换以及描边、投影、渐变、发光和斜面元数据，现有 uGUI/TMP 转换流程继续处理可映射的文字效果。
+- 独立合成器使用 PSD 保存的图层像素。Photoshop 的图层样式、调整层、滤镜、色彩管理以及复杂混合效果可能产生视觉差异。解析时会提示包含图层样式的节点，需要保持 Photoshop 外观的装饰内容请使用工具中的 Photoshop 局部切图。此功能需要本机 Photoshop。
+
+独立读取器不要求原版激活。工具沿用的上游编辑器源码和素材保留原作者版权声明，其分发和商用条款继续适用。第三方 MIT 授权仅适用于相应第三方源码。具体来源见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ## 原版同步：2026-12-03
 

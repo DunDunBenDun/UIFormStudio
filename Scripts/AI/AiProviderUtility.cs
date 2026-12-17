@@ -18,7 +18,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
-using cn.efunstudio.psdreader.FullSerializer;
+using UIFormStudio.ThirdParty.FullSerializer;
 
 namespace UIFormStudio.Editor
 {

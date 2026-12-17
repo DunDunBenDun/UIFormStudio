@@ -6,7 +6,7 @@
 
 #if UNITY_EDITOR
 using System;
-using cn.efunstudio.psdreader.PsdParser;
+using UIFormStudio.Psd;
 using UnityEngine;
 
 namespace UIFormStudio.Editor

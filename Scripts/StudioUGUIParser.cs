@@ -27,8 +27,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using TMPro;
-using cn.efunstudio.psdreader;
-using cn.efunstudio.psdreader.PsdParser;
+using UIFormStudio.Psd;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -199,7 +198,6 @@ namespace UIFormStudio.Editor
             }
 
             serializedObject.Update();
-            PsdReaderProductAccess.EnsureDailyUpdateCheck();
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {
                 EditorGUILayout.LabelField("工具与帮助", EditorStyles.boldLabel);
@@ -228,24 +226,6 @@ namespace UIFormStudio.Editor
                 }
                 EditorGUILayout.LabelField("使用说明", EditorStyles.miniBoldLabel);
                 readmeProperty.stringValue = EditorGUILayout.TextArea(readmeProperty.stringValue, GUILayout.Height(80));
-            }
-
-            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
-            {
-                EditorGUILayout.LabelField("授权与更新", EditorStyles.boldLabel);
-                EditorGUILayout.LabelField("授权状态", PsdReaderProductAccess.GetStatusLabel());
-                EditorGUILayout.HelpBox(PsdReaderProductAccess.GetOverviewMessage(),
-                    PsdReaderProductAccess.NeedsAttention ? MessageType.Warning : MessageType.Info);
-                using (new EditorGUILayout.HorizontalScope())
-                {
-                    if (GUILayout.Button("授权管理")) PsdReaderProductAccess.OpenManagementWindow();
-                    if (GUILayout.Button("获取订单号")) Application.OpenURL("https://shop106471535.taobao.com");
-                }
-                if (PsdReaderProductAccess.HasPendingUpdateTip()
-                    && Psd2UIFormEditorNoticeUtility.DrawVersionUpdateNotice(PsdReaderProductAccess.GetPendingUpdateTipMessage(), "下载"))
-                {
-                    if (PsdReaderProductAccess.TryOpenPendingUpdateDownloadUrl()) GUIUtility.ExitGUI();
-                }
             }
 
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
@@ -7339,13 +7319,13 @@ namespace UIFormStudio.Editor
         public float Kerning;
         public bool Ligatures;
         public bool NoBreak;
-        public cn.efunstudio.psdreader.PsdParser.PsdTextCapitalization Capitalization;
+        public UIFormStudio.Psd.PsdTextCapitalization Capitalization;
     }
     internal struct TextParagraphRunInfo
     {
         public int Start;
         public int Length;
-        public cn.efunstudio.psdreader.PsdParser.PsdTextJustification Justification;
+        public UIFormStudio.Psd.PsdTextJustification Justification;
         public float FirstLineIndent;
         public float StartIndent;
         public float EndIndent;
@@ -7397,7 +7377,7 @@ namespace UIFormStudio.Editor
         public FontStyle FontStyle;
         public TMPro.FontStyles TMPFontStyle;
         public string FontName;
-        public cn.efunstudio.psdreader.PsdParser.PsdTextJustification Justification;
+        public UIFormStudio.Psd.PsdTextJustification Justification;
         public bool AutoKerning;
         public bool HasOutline;
         public Color OutlineColor;

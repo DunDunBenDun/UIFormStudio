@@ -22,7 +22,7 @@ https://shop106471535.taobao.com
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using cn.efunstudio.psdreader.PsdParser;
+using UIFormStudio.Psd;
 using UnityEngine;
 
 namespace UIFormStudio.Editor

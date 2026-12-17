@@ -1,7 +1,7 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
-using cn.efunstudio.psdreader.FullSerializer;
+using UIFormStudio.ThirdParty.FullSerializer;
 using UnityEngine;
 
 namespace UIFormStudio.Editor

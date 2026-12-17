@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
-using cn.efunstudio.psdreader.PsdParser;
+using UIFormStudio.Psd;
 using UnityEditor;
 using UnityEngine;
 

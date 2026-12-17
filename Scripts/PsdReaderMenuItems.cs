@@ -13,36 +13,22 @@
  */
 
 #if UNITY_EDITOR
-using cn.efunstudio.psdreader;
 using UnityEditor;
+using UnityEngine;
 
 namespace UIFormStudio.Editor
 {
-    [System.Reflection.Obfuscation(Feature = "renaming", Exclude = true, ApplyToMembers = true)]
     internal static class PsdReaderMenuItems
     {
-#if !EFUN_PRIVATE
-        [MenuItem("Tools/UIForm Studio/读取器/授权管理", priority = PsdReaderMenuActions.LicenseWindowPriority)]
-        [System.Reflection.Obfuscation(Feature = "renaming", Exclude = true)]
-        private static void OpenLicenseWindow()
+        [MenuItem("Tools/UIForm Studio/读取器/关于独立读取器")]
+        private static void ShowReaderInfo()
         {
-            PsdReaderMenuActions.OpenLicenseWindow();
+            EditorUtility.DisplayDialog("UIForm Studio 独立读取器",
+                "使用 Ntreev PSD Parser 的 MIT 许可源码和 UIForm Studio 合成器，无需原版插件激活。第三方许可随包提供。", "确定");
         }
 
-        [MenuItem("Tools/UIForm Studio/读取器/清理授权", priority = PsdReaderMenuActions.ClearLicensePriority)]
-        [System.Reflection.Obfuscation(Feature = "renaming", Exclude = true)]
-        private static void ClearLicense()
-        {
-            PsdReaderMenuActions.ClearLicense();
-        }
-#endif
-
-        [MenuItem("Tools/UIForm Studio/读取器/检查读取器更新", priority = PsdReaderMenuActions.CheckUpdatePriority)]
-        [System.Reflection.Obfuscation(Feature = "renaming", Exclude = true)]
-        private static void CheckUpdate()
-        {
-            PsdReaderMenuActions.CheckUpdate();
-        }
+        [MenuItem("Tools/UIForm Studio/读取器/GitHub 仓库")]
+        private static void OpenRepository() => Application.OpenURL("https://github.com/DunDunBenDun/UIFormStudio");
     }
 }
 #endif

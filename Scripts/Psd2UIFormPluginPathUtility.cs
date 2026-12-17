@@ -116,8 +116,7 @@ namespace UIFormStudio.Editor
             }
 
             return AssetDatabase.IsValidFolder(normalizedPath + "/AIPrompts")
-                || AssetDatabase.IsValidFolder(normalizedPath + "/Scripts")
-                || AssetDatabase.IsValidFolder(normalizedPath + "/PSDReader");
+                || AssetDatabase.IsValidFolder(normalizedPath + "/Scripts");
         }
 
         private static string NormalizeAssetPath(string path)

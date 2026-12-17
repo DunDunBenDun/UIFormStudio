@@ -8,7 +8,7 @@ using System.Text;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using cn.efunstudio.psdreader.PsdParser;
+using UIFormStudio.Psd;
 
 namespace UIFormStudio.Editor
 {

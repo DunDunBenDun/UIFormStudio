@@ -24,11 +24,11 @@ namespace UIFormStudio.Editor
         internal static string[] GetPackageFiles()
         {
             var root = Psd2UIFormPluginPathUtility.GetPluginRootAssetPath();
-            var reader = AssetDatabase.GUIDToAssetPath("b397e4b547794e76b724aa33c1942db5");
-            if (string.IsNullOrEmpty(root) || Path.GetFileName(reader) != "PSDReader.dll")
-                throw new InvalidOperationException("未找到 UIForm Studio 或该版本的 PSDReader.dll。");
+
+            if (string.IsNullOrEmpty(root))
+                throw new InvalidOperationException("未找到 UIForm Studio。");
             var files = AssetDatabase.GetAllAssetPaths().Where(p => p.StartsWith(root + "/", StringComparison.Ordinal) && !AssetDatabase.IsValidFolder(p) && !p.EndsWith(".project-license", StringComparison.OrdinalIgnoreCase));
-            return files.Append(reader).ToArray();
+            return files.ToArray();
         }
     }
 }

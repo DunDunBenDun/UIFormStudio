@@ -33,7 +33,7 @@ using UnityEditor;
 using UnityEditorInternal;
 using System.IO;
 using System.Linq;
-using cn.efunstudio.psdreader.PsdParser;
+using UIFormStudio.Psd;
 
 namespace UIFormStudio.Editor
 {

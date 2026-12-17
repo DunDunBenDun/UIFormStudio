@@ -1,6 +1,6 @@
 {
   "name": "com.dundun.uiformstudio",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "displayName": "UIForm Studio",
   "description": "Convert layered PSD documents to Unity uGUI prefabs with configurable controls, Photoshop slicing and optional AI recognition. Adapted from PSD2UIForm.",
   "unity": "2022.3",
@@ -22,5 +22,10 @@
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.unity.modules.unitywebrequesttexture": "1.0.0"
   },
-  "keywords": ["psd", "ugui", "editor", "ui"]
+  "keywords": [
+    "psd",
+    "ugui",
+    "editor",
+    "ui"
+  ]
 }

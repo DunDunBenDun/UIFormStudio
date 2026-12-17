@@ -23,8 +23,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using cn.efunstudio.psdreader;
-using cn.efunstudio.psdreader.PsdParser;
+using UIFormStudio.Psd;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 #if !UNITY_2021_2_OR_NEWER
@@ -92,8 +91,6 @@ namespace UIFormStudio.Editor
         public override void OnInspectorGUI()
         {
             bool requestExitGUI = false;
-            PsdReaderProductAccess.EnsureDailyUpdateCheck();
-            DrawPendingUpdateTip();
 
             if (!targetLogic.Initiated)
             {
@@ -236,22 +233,6 @@ namespace UIFormStudio.Editor
             EditorGUIUtility.PingObject(parser);
         }
 
-        private static void DrawPendingUpdateTip()
-        {
-            if (!PsdReaderProductAccess.HasPendingUpdateTip())
-            {
-                return;
-            }
-
-            if (Psd2UIFormEditorNoticeUtility.DrawVersionUpdateNotice(PsdReaderProductAccess.GetPendingUpdateTipMessage(), "下载"))
-            {
-                if (PsdReaderProductAccess.TryOpenPendingUpdateDownloadUrl())
-                {
-                    GUIUtility.ExitGUI();
-                }
-            }
-        }
-
         private void DrawMetadataDebugPanel()
         {
             metadataDebugFoldout = EditorGUILayout.Foldout(metadataDebugFoldout, "生成元数据调试", true);
@@ -313,136 +294,6 @@ namespace UIFormStudio.Editor
         }
     }
 
-    [System.Reflection.Obfuscation(Feature = "renaming", Exclude = true, ApplyToMembers = true)]
-    internal static class Psd2UIFormEditorNoticeUtility
-    {
-        private static readonly Color VersionUpdateBackgroundColor = new Color(0.36f, 0.08f, 0.08f, 1f);
-        private static readonly Color VersionUpdateTextColor = new Color(1f, 0.93f, 0.93f, 1f);
-        private const float WarningIconSize = 20f;
-        private const float WarningIconSpacing = 8f;
-        private static GUIStyle s_versionUpdateStyle;
-        private static GUIStyle s_versionUpdateButtonStyle;
-        private static GUIContent s_warningIconContent;
-        private static readonly GUIContent ReleaseNotesButtonContent = new GUIContent("更新日志");
-
-        internal static bool DrawVersionUpdateNotice(string message, string buttonLabel)
-        {
-            if (string.IsNullOrWhiteSpace(message))
-            {
-                return false;
-            }
-
-            GUIStyle style = GetVersionUpdateStyle();
-            GUIStyle buttonStyle = GetVersionUpdateButtonStyle();
-            GUIContent content = new GUIContent(message);
-            GUIContent buttonContent = new GUIContent(string.IsNullOrWhiteSpace(buttonLabel) ? "下载" : buttonLabel);
-            GUIContent warningIconContent = GetWarningIconContent();
-            float width = Mathf.Max(120f, EditorGUIUtility.currentViewWidth - 56f);
-            float buttonWidth = 68f;
-            float buttonSpacing = 6f;
-            float innerWidth = Mathf.Max(80f, width - style.padding.horizontal);
-            float labelWidth = Mathf.Max(60f, innerWidth - buttonWidth * 2f - buttonSpacing - WarningIconSize - WarningIconSpacing - 8f);
-            float labelHeight = style.CalcHeight(content, labelWidth);
-            float buttonHeight = Mathf.Max(EditorGUIUtility.singleLineHeight + 2f, buttonStyle.CalcHeight(buttonContent, buttonWidth));
-            float height = Mathf.Max(Mathf.Max(labelHeight, buttonHeight), WarningIconSize) + style.padding.vertical;
-
-            Rect rect = EditorGUILayout.GetControlRect(false, height);
-            rect = EditorGUI.IndentedRect(rect);
-            EditorGUI.DrawRect(rect, VersionUpdateBackgroundColor);
-
-            Rect contentRect = new Rect(
-                rect.x + style.padding.left,
-                rect.y + style.padding.top,
-                Mathf.Max(1f, rect.width - style.padding.horizontal),
-                Mathf.Max(1f, rect.height - style.padding.vertical));
-
-            Rect buttonRect = new Rect(
-                contentRect.xMax - buttonWidth,
-                contentRect.y + Mathf.Max(0f, (contentRect.height - buttonHeight) * 0.5f),
-                buttonWidth,
-                buttonHeight);
-
-            Rect releaseNotesButtonRect = new Rect(
-                buttonRect.x - buttonSpacing - buttonWidth,
-                buttonRect.y,
-                buttonWidth,
-                buttonHeight);
-
-            Rect iconRect = new Rect(
-                contentRect.x,
-                contentRect.y + Mathf.Max(0f, (contentRect.height - WarningIconSize) * 0.5f),
-                WarningIconSize,
-                WarningIconSize);
-
-            Rect labelRect = new Rect(
-                iconRect.xMax + WarningIconSpacing,
-                contentRect.y,
-                Mathf.Max(1f, releaseNotesButtonRect.x - iconRect.xMax - WarningIconSpacing - 8f),
-                contentRect.height);
-
-            GUI.Label(iconRect, warningIconContent);
-            GUI.Label(labelRect, content, style);
-            if (GUI.Button(releaseNotesButtonRect, ReleaseNotesButtonContent, buttonStyle))
-            {
-                Application.OpenURL(PsdReaderProductAccess.ReleaseNotesUrl);
-            }
-            return GUI.Button(buttonRect, buttonContent, buttonStyle);
-        }
-
-        private static GUIStyle GetVersionUpdateStyle()
-        {
-            if (s_versionUpdateStyle != null)
-            {
-                return s_versionUpdateStyle;
-            }
-
-            s_versionUpdateStyle = new GUIStyle(EditorStyles.helpBox)
-            {
-                wordWrap = true,
-                richText = false,
-                alignment = TextAnchor.MiddleLeft,
-                padding = new RectOffset(12, 12, 8, 8),
-            };
-
-            s_versionUpdateStyle.normal.textColor = VersionUpdateTextColor;
-            s_versionUpdateStyle.hover.textColor = VersionUpdateTextColor;
-            s_versionUpdateStyle.active.textColor = VersionUpdateTextColor;
-            s_versionUpdateStyle.focused.textColor = VersionUpdateTextColor;
-            return s_versionUpdateStyle;
-        }
-
-        private static GUIStyle GetVersionUpdateButtonStyle()
-        {
-            if (s_versionUpdateButtonStyle != null)
-            {
-                return s_versionUpdateButtonStyle;
-            }
-
-            s_versionUpdateButtonStyle = new GUIStyle(EditorStyles.miniButton)
-            {
-                alignment = TextAnchor.MiddleCenter,
-                fixedHeight = 22f,
-            };
-
-            return s_versionUpdateButtonStyle;
-        }
-
-        private static GUIContent GetWarningIconContent()
-        {
-            if (s_warningIconContent != null)
-            {
-                return s_warningIconContent;
-            }
-
-            s_warningIconContent = EditorGUIUtility.IconContent("console.warnicon");
-            if (s_warningIconContent == null || s_warningIconContent.image == null)
-            {
-                s_warningIconContent = EditorGUIUtility.IconContent("console.warnicon.sml");
-            }
-
-            return s_warningIconContent ?? GUIContent.none;
-        }
-    }
     /// <summary>
     /// Psd文件转成UIForm prefab
     /// </summary>
@@ -1144,6 +995,9 @@ namespace UIFormStudio.Editor
             {
                 using (var psd = PsdDocument.Create(psdFile))
                 {
+                    if (psd.CompatibilityWarnings.Length > 0)
+                        Debug.LogWarning("UIForm Studio 独立读取器兼容提示\n"
+                            + string.Join("\n", psd.CompatibilityWarnings.Take(12)));
                     var rootLayers = psd.Childs ?? Array.Empty<PsdLayer>();
                     if (rootLayers.Length == 0)
                     {
