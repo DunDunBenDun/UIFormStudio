@@ -9,11 +9,9 @@
    ```text
    https://github.com/DunDunBenDun/UIFormStudio.git#v1.0.0
    ```
-
-2. 当前仓库为私有仓库，安装机器需要安装 Git，并在 Git Credential Manager 中登录有仓库读取权限的 GitHub 账号。Unity 使用本机 Git 凭据访问仓库。
-3. 新项目通过 `Window → TextMeshPro → Import TMP Essential Resources` 导入默认字体和材质。通过 `Tools → UIForm Studio → 使用指南` 打开指引，点击定位示例 PSD 会将示例复制到 `Assets/UIFormStudio/Examples`，再从 Project 右键打开 PSD 编辑器。
-4. 通过 `Tools → UIForm Studio → 解析配置` 打开项目配置。首次加载会创建 `Assets/UIFormStudio/Psd2UIFormConfig.asset`。导出的 Photoshop 脚本位于 `Assets/UIFormStudio/PSScript`。更新 UPM 包后，这些项目文件会继续保留。
-5. 读取器如提示授权，通过 `Tools → UIForm Studio → 读取器 → 授权管理` 使用目标项目的有效授权。仓库不包含项目授权文件。
+2. 新项目通过 `Window → TextMeshPro → Import TMP Essential Resources` 导入默认字体和材质。通过 `Tools → UIForm Studio → 使用指南` 打开指引，点击定位示例 PSD 会将示例复制到 `Assets/UIFormStudio/Examples`，再从 Project 右键打开 PSD 编辑器。
+3. 通过 `Tools → UIForm Studio → 解析配置` 打开项目配置。首次加载会创建 `Assets/UIFormStudio/Psd2UIFormConfig.asset`。导出的 Photoshop 脚本位于 `Assets/UIFormStudio/PSScript`。更新 UPM 包后，这些项目文件会继续保留。
+4. 读取器如提示授权，通过 `Tools → UIForm Studio → 读取器 → 授权管理` 使用目标项目的有效授权。仓库不包含项目授权文件。
 
 已有 Assets 安装版时，先备份自定义配置并移除旧的 UIFormStudio 源码，再安装 UPM 版。项目中只保留一份 `PSDReader.dll`，避免与原版 PSD2UIForm 的读取器重复。旧的 `.unitypackage` 安装流程仍可用于 Assets 版本。
 
